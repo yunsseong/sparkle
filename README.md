@@ -1,6 +1,8 @@
 # Sparkle
 
 문서 기반 AI 챗봇 시스템 - Hybrid Search (Vector + BM25)와 LLM 스트리밍을 지원합니다.
+![preview](https://github.com/user-attachments/assets/b62f35bb-7fd6-4a7a-948c-b8372ec9a057)
+
 
 ## 기술 스택
 
