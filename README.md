@@ -94,27 +94,38 @@ rag-chatbot/
 
 ## 아키텍처
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        Client                                │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │              Next.js 16 + React 19                   │   │
-│  │         (Turbopack, Tailwind, Zustand)              │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────┬───────────────────────────────────┘
-                          │ SSE / REST
-┌─────────────────────────▼───────────────────────────────────┐
-│                     FastAPI Backend                          │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
-│  │   Chat   │  │  Admin   │  │   RAG    │  │  Tasks   │   │
-│  │   API    │  │   API    │  │ Pipeline │  │ (Celery) │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────┘   │
-└───────┬─────────────┬─────────────┬─────────────┬───────────┘
-        │             │             │             │
-   ┌────▼────┐   ┌────▼────┐   ┌────▼────┐   ┌────▼────┐
-   │PostgreSQL│   │  Qdrant │   │  Redis  │   │  LLM    │
-   │+pgvector│   │(Vectors)│   │ (Cache) │   │(OpenAI) │
-   └─────────┘   └─────────┘   └─────────┘   └─────────┘
+```mermaid
+flowchart TB
+    subgraph Client["🖥️ Client"]
+        FE["Next.js 16 + React 19<br/>Turbopack, Tailwind, Zustand"]
+    end
+
+    subgraph Backend["⚙️ FastAPI Backend"]
+        Chat["Chat API"]
+        Admin["Admin API"]
+        RAG["RAG Pipeline"]
+        Tasks["Tasks (Celery)"]
+    end
+
+    subgraph Storage["💾 Storage"]
+        PG["PostgreSQL<br/>+ pgvector"]
+        QD["Qdrant<br/>Vectors"]
+        RD["Redis<br/>Cache"]
+    end
+
+    subgraph External["🌐 External"]
+        LLM["LLM<br/>OpenAI / Gemini"]
+    end
+
+    FE -->|"SSE / REST"| Chat
+    FE -->|"REST"| Admin
+    Chat --> RAG
+    Admin --> PG
+    RAG --> QD
+    RAG --> PG
+    RAG --> LLM
+    Tasks --> RD
+    Tasks --> QD
 ```
 
 ## 라이선스
