@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Plus, MessageSquare, Settings, PanelLeftClose, PanelLeft, Sparkles } from 'lucide-react';
+import { Plus, MessageSquare, Settings, PanelLeftClose, PanelLeft, Sparkles, Trash2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { cn, formatDate, truncate } from '@/lib/utils';
 import { useChatStore, useUIStore, toast } from '@/lib/store';
-import { getConversations, getConversation } from '@/lib/api';
+import { getConversations, getConversation, deleteConversation } from '@/lib/api';
 import { logger } from '@/lib/logger';
 import Link from 'next/link';
 
@@ -39,6 +39,10 @@ export function Sidebar() {
       const conversation = await getConversation(id);
       setCurrentConversation(id);
       setMessages(conversation.messages);
+      // 모바일에서 대화 선택 시 사이드바 닫기
+      if (window.innerWidth < 768) {
+        toggleSidebar();
+      }
     } catch (error) {
       logger.error('Failed to load conversation', 'Sidebar', error);
       toast.error('대화를 불러오는데 실패했습니다.');
@@ -49,15 +53,38 @@ export function Sidebar() {
     clearChat();
   };
 
+  const handleDeleteConversation = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    try {
+      await deleteConversation(id);
+      setConversations(conversations.filter(c => c.id !== id));
+      if (currentConversationId === id) {
+        clearChat();
+      }
+    } catch (error) {
+      logger.error('Failed to delete conversation', 'Sidebar', error);
+      toast.error('대화 삭제에 실패했습니다.');
+    }
+  };
+
   return (
     <>
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={toggleSidebar}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside
         role="navigation"
         aria-label="대화 목록"
         className={cn(
           "fixed left-0 top-0 bottom-0 z-40",
-          "w-72 bg-background-secondary border-r border-border",
+          "w-[280px] md:w-72 bg-background-secondary border-r border-border",
           "flex flex-col",
           "transition-transform duration-300 ease-out",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -104,7 +131,7 @@ export function Sidebar() {
                 key={conversation.id}
                 onClick={() => handleSelectConversation(conversation.id)}
                 className={cn(
-                  "w-full p-3 rounded-xl cursor-pointer",
+                  "group relative w-full p-3 rounded-xl cursor-pointer",
                   "text-left transition-all duration-200",
                   currentConversationId === conversation.id
                     ? "bg-accent/10"
@@ -112,7 +139,7 @@ export function Sidebar() {
                 )}
               >
                 <p className={cn(
-                  "text-sm font-medium truncate",
+                  "text-sm font-medium truncate pr-6",
                   currentConversationId === conversation.id
                     ? "text-accent"
                     : "text-foreground"
@@ -122,6 +149,18 @@ export function Sidebar() {
                 <p className="text-xs text-foreground-subtle mt-0.5">
                   {formatDate(conversation.updated_at)}
                 </p>
+                <button
+                  onClick={(e) => handleDeleteConversation(e, conversation.id)}
+                  className={cn(
+                    "absolute right-2 top-1/2 -translate-y-1/2",
+                    "p-1.5 rounded-lg",
+                    "opacity-0 group-hover:opacity-100",
+                    "hover:bg-red-500/10 transition-all duration-200"
+                  )}
+                  aria-label="대화 삭제"
+                >
+                  <Trash2 className="w-4 h-4 text-red-500" />
+                </button>
               </div>
             ))
           )}
