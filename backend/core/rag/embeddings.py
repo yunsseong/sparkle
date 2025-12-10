@@ -3,8 +3,10 @@
 import hashlib
 from typing import Literal
 
+from config import get_settings
 from integrations.openai_client import OpenAIService
 from integrations.gemini_client import GeminiService
+from integrations.local_client import LocalEmbeddingService
 from integrations.redis_client import RedisService, get_redis_service
 
 
@@ -15,7 +17,7 @@ class EmbeddingService:
         self,
         openai_api_key: str | None = None,
         google_api_key: str | None = None,
-        provider: Literal["openai", "google"] = "openai",
+        provider: Literal["openai", "google", "local"] = "openai",
     ):
         """
         Initialize embedding service.
@@ -25,8 +27,15 @@ class EmbeddingService:
             google_api_key: Google AI API key
             provider: Which provider to use for embeddings
         """
+        settings = get_settings()
+
+        # Auto-select local if enabled
+        if settings.local_embedding_enabled:
+            provider = "local"
+
         self.openai_service = OpenAIService(api_key=openai_api_key)
         self.gemini_service = GeminiService(api_key=google_api_key)
+        self.local_service = LocalEmbeddingService()
         self.provider = provider
         self._redis: RedisService | None = None
 
@@ -62,7 +71,9 @@ class EmbeddingService:
             if cached:
                 return cached
 
-        if self.provider == "openai":
+        if self.provider == "local":
+            embedding = await self.local_service.create_embedding(text)
+        elif self.provider == "openai":
             embedding = await self.openai_service.create_embedding(text)
         else:
             embedding = await self.gemini_service.create_embedding(text)
@@ -88,7 +99,9 @@ class EmbeddingService:
             List of embedding vectors
         """
         if not use_cache:
-            if self.provider == "openai":
+            if self.provider == "local":
+                return await self.local_service.create_embeddings(texts)
+            elif self.provider == "openai":
                 return await self.openai_service.create_embeddings(texts)
             else:
                 return await self.gemini_service.create_embeddings(texts)
@@ -110,7 +123,9 @@ class EmbeddingService:
         # Generate embeddings for uncached texts
         if texts_to_embed:
             uncached_texts = [t[1] for t in texts_to_embed]
-            if self.provider == "openai":
+            if self.provider == "local":
+                new_embeddings = await self.local_service.create_embeddings(uncached_texts)
+            elif self.provider == "openai":
                 new_embeddings = await self.openai_service.create_embeddings(uncached_texts)
             else:
                 new_embeddings = await self.gemini_service.create_embeddings(uncached_texts)

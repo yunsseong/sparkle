@@ -5,9 +5,10 @@ import { ChevronDown, Check, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChatStore, type ModelType } from '@/lib/store';
 
-const models: { id: ModelType; name: string; description: string; provider: 'openai' | 'google' }[] = [
-  { id: 'gpt-5.1', name: 'GPT-5.1', description: '최신 플래그십 모델', provider: 'openai' },
-  { id: 'gemini-3.0-pro', name: 'Gemini 3.0 Pro', description: '최신 Google AI 모델', provider: 'google' },
+const models: { id: ModelType; name: string; description: string; provider: 'openai' | 'google' | 'local' }[] = [
+  { id: 'gpt-4o', name: 'GPT-4o', description: 'OpenAI 최신 모델', provider: 'openai' },
+  { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', description: 'Google AI 모델', provider: 'google' },
+  { id: 'local', name: 'Local (Qwen3)', description: '로컬 LLM (MLX/LM Studio)', provider: 'local' },
 ];
 
 export function ModelSelector() {
@@ -80,9 +81,11 @@ export function ModelSelector() {
                     "text-[10px] px-1.5 py-0.5 rounded-full",
                     model.provider === 'openai'
                       ? "bg-emerald-500/10 text-emerald-400"
-                      : "bg-blue-500/10 text-blue-400"
+                      : model.provider === 'google'
+                        ? "bg-blue-500/10 text-blue-400"
+                        : "bg-purple-500/10 text-purple-400"
                   )}>
-                    {model.provider === 'openai' ? 'OpenAI' : 'Google'}
+                    {model.provider === 'openai' ? 'OpenAI' : model.provider === 'google' ? 'Google' : 'Local'}
                   </span>
                 </div>
                 <p className="text-xs text-foreground-subtle mt-0.5">

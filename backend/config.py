@@ -74,9 +74,17 @@ class Settings(BaseSettings):
     google_api_key: str | None = None
     cohere_api_key: str | None = None
 
+    # Local Model Settings (MLX/LM Studio)
+    local_llm_enabled: bool = False
+    local_llm_base_url: str = "http://host.docker.internal:1234/v1"  # LM Studio default
+    local_llm_model: str = "qwen3-8b-4bit"  # Model name in LM Studio
+    local_embedding_enabled: bool = False
+    local_embedding_base_url: str = "http://host.docker.internal:1234/v1"
+    local_embedding_model: str = "bge-m3"
+
     # RAG Settings
     embedding_model: str = "text-embedding-3-small"
-    embedding_dimension: int = 1536
+    embedding_dimension: int = 1536  # OpenAI: 1536, BGE-M3: 1024
     chunk_size: int = 800  # 검색 정확도 향상 (1000 → 800)
     chunk_overlap: int = 150  # 청크 크기에 비례 조정
     max_context_tokens: int = 8000
@@ -85,7 +93,7 @@ class Settings(BaseSettings):
     rrf_k: int = 60
 
     # Default LLM model
-    default_model: Literal["gpt-5.1", "gemini-3.0-pro"] = "gpt-5.1"
+    default_model: Literal["gpt-4o", "gemini-2.0-flash", "local"] = "gpt-4o"
 
     # Rate limiting
     rate_limit_requests: int = 100
