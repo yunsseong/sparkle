@@ -6,7 +6,6 @@ import { Sparkles, Eye, EyeOff, Lock, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { login } from '@/lib/api';
 import { useAdminStore } from '@/lib/store';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -36,21 +35,12 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-background-main flex items-center justify-center p-4 relative">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center mb-4">
+          <div className="inline-flex items-center justify-center">
             <Sparkles className="w-12 h-12 text-accent" />
           </div>
-          <h1 className="text-2xl font-serif font-semibold gradient-text">
-            Sparkle Admin
-          </h1>
-          <p className="text-sm text-foreground-muted mt-2">
-            관리자 계정으로 로그인하세요
-          </p>
         </div>
 
         {/* Login Form */}
@@ -80,7 +70,7 @@ export default function AdminLoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder=""
                 className={cn(
                   "w-full pl-12 pr-4 py-3 rounded-xl",
                   "bg-background-tertiary",
@@ -104,7 +94,7 @@ export default function AdminLoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder=""
                 className={cn(
                   "w-full pl-12 pr-12 py-3 rounded-xl",
                   "bg-background-tertiary",
