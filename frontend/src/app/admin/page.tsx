@@ -76,32 +76,32 @@ export default function AdminDashboardPage() {
       label: '총 대화 수',
       value: stats.totalConversations,
       icon: MessageSquare,
-      color: 'text-emerald-400',
-      bgColor: 'bg-emerald-400/10',
+      color: 'text-accent',
+      bgColor: 'bg-accent/10',
     },
     {
       label: '벡터 청크',
       value: stats.totalChunks,
       icon: Database,
-      color: 'text-blue-400',
-      bgColor: 'bg-blue-400/10',
+      color: 'text-accent',
+      bgColor: 'bg-accent/10',
     },
   ];
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-serif font-semibold text-foreground">
+      <div className="mb-6 md:mb-8">
+        <h1 className="text-xl md:text-2xl font-serif font-semibold text-foreground">
           대시보드
         </h1>
-        <p className="text-foreground-muted mt-1">
+        <p className="text-foreground-muted mt-1 text-sm md:text-base">
           RAG 시스템 현황을 확인하세요
         </p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
         {statCards.map((stat) => (
           <div
             key={stat.label}
@@ -165,25 +165,11 @@ export default function AdminDashboardPage() {
                 key={`${activity.type}-${activity.message}-${activity.time}`}
                 className="flex items-center gap-4 p-3 rounded-xl hover:bg-background-tertiary transition-colors"
               >
-                <div
-                  className={cn(
-                    "p-2.5 rounded-xl",
-                    activity.type === 'document'
-                      ? "bg-accent/10"
-                      : "bg-emerald-400/10"
-                  )}
-                >
+                <div className="p-2.5 rounded-xl bg-accent/10">
                   {activity.type === 'document' ? (
-                    <FileText
-                      className={cn(
-                        "w-5 h-5",
-                        activity.type === 'document'
-                          ? "text-accent"
-                          : "text-emerald-400"
-                      )}
-                    />
+                    <FileText className="w-5 h-5 text-accent" />
                   ) : (
-                    <MessageSquare className="w-5 h-5 text-emerald-400" />
+                    <MessageSquare className="w-5 h-5 text-accent" />
                   )}
                 </div>
                 <div className="flex-1">

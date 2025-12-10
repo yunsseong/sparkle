@@ -8,7 +8,6 @@ import { chatStream, getConversations, type Message as ApiMessage, type SourceMe
 import { logger } from '@/lib/logger';
 import { ChatInput } from './ChatInput';
 import { MessageBubble } from './MessageBubble';
-import { ModelSelector } from './ModelSelector';
 
 export function ChatContainer() {
   const { sidebarOpen } = useUIStore();
@@ -117,14 +116,10 @@ export function ChatContainer() {
     <div
       className={cn(
         "relative flex flex-col h-screen transition-all duration-300 bg-background-main",
-        sidebarOpen ? "ml-72" : "ml-0"
+        sidebarOpen ? "md:ml-72" : "ml-0"
       )}
     >
-      {/* Floating controls */}
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-        <ModelSelector />
-      </div>
-
+      
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto">
         {isEmpty ? (

@@ -159,14 +159,14 @@ export default function AdminDocumentsPage() {
   );
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h1 className="text-2xl font-serif font-semibold text-foreground">
+          <h1 className="text-xl md:text-2xl font-serif font-semibold text-foreground">
             문서 관리
           </h1>
-          <p className="text-foreground-muted mt-1">
+          <p className="text-foreground-muted mt-1 text-sm md:text-base">
             RAG 시스템에 사용할 문서를 관리하세요
           </p>
         </div>
@@ -259,7 +259,7 @@ export default function AdminDocumentsPage() {
         onDragOver={handleDrag}
         onDrop={handleDrop}
         className={cn(
-          "relative mb-8 p-8 rounded-2xl border-2 border-dashed",
+          "relative mb-6 md:mb-8 p-6 md:p-8 rounded-2xl border-2 border-dashed",
           "transition-all duration-200",
           dragActive
             ? "border-accent bg-accent/5"

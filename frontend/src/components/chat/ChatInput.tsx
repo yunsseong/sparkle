@@ -41,7 +41,7 @@ export function ChatInput({ onSend, isLoading = false, placeholder = '메시지�
   };
 
   return (
-    <div className="relative w-full max-w-4xl mx-auto px-4">
+    <div className="relative w-full max-w-4xl mx-auto px-3 md:px-4">
       <div
         className={cn(
           "relative flex items-end gap-3 rounded-2xl",

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { FileText, Settings, LogOut, MessageSquare, BarChart3, FlaskConical, Sparkles } from 'lucide-react';
+import { FileText, Settings, LogOut, MessageSquare, BarChart3, FlaskConical, Sparkles, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAdminStore, toast } from '@/lib/store';
 import { checkAuth, logout } from '@/lib/api';
@@ -25,6 +25,7 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, setIsAuthenticated, setUser } = useAdminStore();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const verifyAuth = async () => {
@@ -70,9 +71,45 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Mobile Header */}
+      <header className="md:hidden flex items-center justify-between p-4 bg-background-secondary border-b border-border">
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="p-2 rounded-lg hover:bg-background-tertiary transition-colors"
+          aria-label="메뉴 열기"
+        >
+          <Menu className="w-5 h-5 text-foreground-muted" />
+        </button>
+        <Sparkles className="w-6 h-6 text-accent" />
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <Link
+            href="/"
+            className="p-2 rounded-lg hover:bg-background-tertiary transition-colors"
+            aria-label="채팅으로 돌아가기"
+          >
+            <MessageSquare className="w-5 h-5 text-foreground-muted" />
+          </Link>
+        </div>
+      </header>
+
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-72 bg-background-secondary border-r border-border flex flex-col">
+      <aside className={cn(
+        "fixed md:static inset-y-0 left-0 z-40",
+        "w-[280px] md:w-72 bg-background-secondary border-r border-border flex flex-col",
+        "transform transition-transform duration-300 ease-out md:transform-none",
+        sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+      )}>
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-transparent">
           <Sparkles className="w-6 h-6 text-accent" aria-hidden="true" />
@@ -92,6 +129,14 @@ export default function AdminLayout({
             >
               <LogOut className="w-5 h-5 text-foreground-muted" aria-hidden="true" />
             </button>
+            {/* Mobile Close Button */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-2 rounded-lg hover:bg-background-tertiary transition-colors md:hidden"
+              aria-label="메뉴 닫기"
+            >
+              <X className="w-5 h-5 text-foreground-muted" />
+            </button>
           </div>
         </div>
 
@@ -103,6 +148,7 @@ export default function AdminLayout({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setSidebarOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl",
                   "transition-all duration-200",
