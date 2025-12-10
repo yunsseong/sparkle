@@ -19,6 +19,7 @@ from sqlalchemy import select
 # Type aliases for dependency injection
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DbSessionDep = Annotated[AsyncSession, Depends(get_db)]
+DBDep = DbSessionDep  # Alias for consistency
 
 # Security
 security = HTTPBearer(auto_error=False)

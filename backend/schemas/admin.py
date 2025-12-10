@@ -78,3 +78,10 @@ class RAGSettingsUpdateRequest(BaseModel):
     chunk_overlap: int = Field(..., ge=0, le=1000, description="Chunk overlap (0-1000)")
     top_k_retrieval: int = Field(..., ge=5, le=100, description="Retrieval count (5-100)")
     top_k_rerank: int = Field(..., ge=1, le=20, description="Rerank count (1-20)")
+
+
+class PasswordChangeRequest(BaseModel):
+    """Request schema for password change."""
+
+    current_password: str = Field(..., min_length=1, max_length=100)
+    new_password: str = Field(..., min_length=8, max_length=100)
