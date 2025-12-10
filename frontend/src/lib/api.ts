@@ -224,6 +224,16 @@ export async function checkAuth(): Promise<User> {
   return fetchApi<User>('/admin/auth/me');
 }
 
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await fetchApi('/admin/auth/password', {
+    method: 'POST',
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  });
+}
+
 // Documents API
 export async function getDocuments(): Promise<Document[]> {
   const response = await fetchApi<{ documents: Document[]; total: number }>('/admin/documents');

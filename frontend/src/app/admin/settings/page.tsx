@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Key, Eye, EyeOff, Save, Check, AlertCircle, Trash2, TestTube, Settings2 } from 'lucide-react';
+import { Key, Eye, EyeOff, Save, Check, AlertCircle, Trash2, TestTube, Settings2, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getApiKeyStatus, updateApiKey, deleteApiKey, testApiKey, updateDefaultModel, getRAGSettings, updateRAGSettings, type ApiKeyStatus, type RAGSettings } from '@/lib/api';
+import { getApiKeyStatus, updateApiKey, deleteApiKey, testApiKey, updateDefaultModel, getRAGSettings, updateRAGSettings, changePassword, type ApiKeyStatus, type RAGSettings } from '@/lib/api';
 import { toast } from '@/lib/store';
 import { logger } from '@/lib/logger';
 
@@ -41,6 +41,17 @@ export default function AdminSettingsPage() {
     top_k_rerank: 8,
   });
   const [savingRag, setSavingRag] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    current: '',
+    new: '',
+    confirm: '',
+  });
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     const fetchStatus = async () => {
@@ -125,6 +136,38 @@ export default function AdminSettingsPage() {
       toast.error('RAG 설정 저장에 실패했습니다.');
     } finally {
       setSavingRag(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (!passwordForm.current || !passwordForm.new || !passwordForm.confirm) {
+      toast.error('모든 필드를 입력해주세요.');
+      return;
+    }
+    if (passwordForm.new !== passwordForm.confirm) {
+      toast.error('새 비밀번호가 일치하지 않습니다.');
+      return;
+    }
+    if (passwordForm.new.length < 8) {
+      toast.error('비밀번호는 최소 8자 이상이어야 합니다.');
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await changePassword(passwordForm.current, passwordForm.new);
+      toast.success('비밀번호가 변경되었습니다.');
+      setPasswordForm({ current: '', new: '', confirm: '' });
+    } catch (error: unknown) {
+      logger.error('Failed to change password', 'Settings', error);
+      const err = error as { message?: string };
+      if (err.message?.includes('incorrect')) {
+        toast.error('현재 비밀번호가 올바르지 않습니다.');
+      } else {
+        toast.error('비밀번호 변경에 실패했습니다.');
+      }
+    } finally {
+      setSavingPassword(false);
     }
   };
 
@@ -451,6 +494,136 @@ export default function AdminSettingsPage() {
             <p className="text-xs text-foreground-subtle mt-2">
               ⚠️ 청크 설정 변경은 새로 업로드하는 문서에만 적용됩니다
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Password Change Section */}
+      <div className="mb-8">
+        <h2 className="text-lg font-medium text-foreground mb-4 flex items-center gap-2">
+          <Lock className="w-5 h-5 text-accent" />
+          비밀번호 변경
+        </h2>
+
+        <div className={cn(
+          "p-4 rounded-xl space-y-4",
+          "bg-background-secondary"
+        )}>
+          {/* Current Password */}
+          <div>
+            <label className="block text-sm font-medium text-foreground-muted mb-2">
+              현재 비밀번호
+            </label>
+            <div className="relative">
+              <input
+                type={showPasswords.current ? 'text' : 'password'}
+                value={passwordForm.current}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, current: e.target.value }))}
+                placeholder="현재 비밀번호 입력"
+                className={cn(
+                  "w-full pr-10 px-4 py-3 rounded-xl",
+                  "bg-background-tertiary",
+                  "text-foreground placeholder-foreground-subtle",
+                  "focus:ring-2 focus:ring-accent/20",
+                  "transition-all duration-200 outline-none"
+                )}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswords((prev) => ({ ...prev, current: !prev.current }))}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-subtle hover:text-foreground transition-colors"
+              >
+                {showPasswords.current ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* New Password */}
+          <div>
+            <label className="block text-sm font-medium text-foreground-muted mb-2">
+              새 비밀번호
+            </label>
+            <div className="relative">
+              <input
+                type={showPasswords.new ? 'text' : 'password'}
+                value={passwordForm.new}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, new: e.target.value }))}
+                placeholder="새 비밀번호 입력 (최소 8자)"
+                className={cn(
+                  "w-full pr-10 px-4 py-3 rounded-xl",
+                  "bg-background-tertiary",
+                  "text-foreground placeholder-foreground-subtle",
+                  "focus:ring-2 focus:ring-accent/20",
+                  "transition-all duration-200 outline-none"
+                )}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswords((prev) => ({ ...prev, new: !prev.new }))}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-subtle hover:text-foreground transition-colors"
+              >
+                {showPasswords.new ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Confirm Password */}
+          <div>
+            <label className="block text-sm font-medium text-foreground-muted mb-2">
+              새 비밀번호 확인
+            </label>
+            <div className="relative">
+              <input
+                type={showPasswords.confirm ? 'text' : 'password'}
+                value={passwordForm.confirm}
+                onChange={(e) => setPasswordForm((prev) => ({ ...prev, confirm: e.target.value }))}
+                placeholder="새 비밀번호 다시 입력"
+                className={cn(
+                  "w-full pr-10 px-4 py-3 rounded-xl",
+                  "bg-background-tertiary",
+                  "text-foreground placeholder-foreground-subtle",
+                  "focus:ring-2 focus:ring-accent/20",
+                  "transition-all duration-200 outline-none",
+                  passwordForm.confirm && passwordForm.new !== passwordForm.confirm && "ring-2 ring-error/50"
+                )}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPasswords((prev) => ({ ...prev, confirm: !prev.confirm }))}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-subtle hover:text-foreground transition-colors"
+              >
+                {showPasswords.confirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {passwordForm.confirm && passwordForm.new !== passwordForm.confirm && (
+              <p className="text-xs text-error mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" />
+                비밀번호가 일치하지 않습니다
+              </p>
+            )}
+          </div>
+
+          {/* Submit Button */}
+          <div className="pt-2">
+            <button
+              onClick={handleChangePassword}
+              disabled={savingPassword || !passwordForm.current || !passwordForm.new || !passwordForm.confirm || passwordForm.new !== passwordForm.confirm}
+              className={cn(
+                "px-4 py-2 rounded-xl",
+                "bg-accent text-background font-medium",
+                "hover:bg-accent/90",
+                "disabled:opacity-50 disabled:cursor-not-allowed",
+                "transition-all duration-200",
+                "flex items-center gap-2"
+              )}
+            >
+              {savingPassword ? (
+                <span className="w-4 h-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              비밀번호 변경
+            </button>
           </div>
         </div>
       </div>
