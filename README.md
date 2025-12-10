@@ -9,7 +9,7 @@
 | **Frontend** | Next.js 16 (Turbopack), React 19, TypeScript, Tailwind CSS, Zustand |
 | **Backend** | FastAPI (Python 3.11), Celery |
 | **Database** | PostgreSQL + pgvector, Qdrant (Vector DB), Redis |
-| **LLM** | OpenAI GPT-4/3.5, Google Gemini Pro |
+| **LLM** | OpenAI GPT-5.1, Google Gemini 3 Pro |
 
 ## 주요 기능
 
