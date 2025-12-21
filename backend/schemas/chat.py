@@ -22,8 +22,8 @@ class ChatRequest(BaseModel):
 
     conversation_id: UUID | None = Field(None, description="ID of existing conversation")
     message: str = Field(..., min_length=1, max_length=10000, description="User message")
-    model: Literal["gpt-5.1", "gemini-3.0-pro"] = Field(
-        "gpt-5.1", description="LLM model to use"
+    model: Literal["gpt-5.2", "gemini-3-pro-preview"] = Field(
+        "gpt-5.2", description="LLM model to use"
     )
 
 

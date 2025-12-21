@@ -15,6 +15,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        extra="ignore",  # Allow extra env vars like CORS_ORIGINS used directly via os.getenv()
     )
 
     # Application
@@ -74,14 +75,6 @@ class Settings(BaseSettings):
     google_api_key: str | None = None
     cohere_api_key: str | None = None
 
-    # Local Model Settings (MLX/LM Studio)
-    local_llm_enabled: bool = False
-    local_llm_base_url: str = "http://host.docker.internal:1234/v1"  # LM Studio default
-    local_llm_model: str = "qwen3-8b-4bit"  # Model name in LM Studio
-    local_embedding_enabled: bool = False
-    local_embedding_base_url: str = "http://host.docker.internal:1234/v1"
-    local_embedding_model: str = "bge-m3"
-
     # RAG Settings
     embedding_model: str = "text-embedding-3-small"
     embedding_dimension: int = 1536  # OpenAI: 1536, BGE-M3: 1024
@@ -93,7 +86,7 @@ class Settings(BaseSettings):
     rrf_k: int = 60
 
     # Default LLM model
-    default_model: Literal["gpt-4o", "gemini-2.0-flash", "local"] = "gpt-4o"
+    default_model: Literal["gpt-5.2", "gemini-3-pro-preview"] = "gpt-5.2"
 
     # Rate limiting
     rate_limit_requests: int = 100

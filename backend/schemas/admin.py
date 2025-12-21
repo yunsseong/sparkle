@@ -51,13 +51,13 @@ class ApiKeyStatusResponse(BaseModel):
     openai: bool = Field(False, description="Whether OpenAI API key is configured")
     google: bool = Field(False, description="Whether Google API key is configured")
     cohere: bool = Field(False, description="Whether Cohere API key is configured")
-    default_model: str = Field("gpt-5.1", description="Default model for chat")
+    default_model: str = Field("gpt-5.2", description="Default model for chat")
 
 
 class DefaultModelUpdateRequest(BaseModel):
     """Request schema for updating default model."""
 
-    model: Literal["gpt-5.1", "gemini-3.0-pro"] = Field(
+    model: Literal["gpt-5.2", "gemini-3-pro-preview"] = Field(
         ..., description="Default model to use"
     )
 

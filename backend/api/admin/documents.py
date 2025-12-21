@@ -53,7 +53,17 @@ def validate_file_content(content: bytes, extension: str) -> bool:
         # For txt/md, verify it's valid UTF-8 text
         if extension in ("txt", "md"):
             try:
-                content[:1000].decode("utf-8")
+                # Find valid UTF-8 boundary (don't cut in middle of multi-byte char)
+                sample = content[:1000]
+                # Backtrack from end to find valid UTF-8 boundary
+                # UTF-8 continuation bytes are 10xxxxxx (0x80-0xBF)
+                end = len(sample)
+                while end > 0 and 0x80 <= sample[end - 1] <= 0xBF:
+                    end -= 1
+                # If we hit a start byte of multi-byte sequence, exclude it too
+                if end > 0 and sample[end - 1] >= 0xC0:
+                    end -= 1
+                sample[:end].decode("utf-8")
                 return True
             except UnicodeDecodeError:
                 return False

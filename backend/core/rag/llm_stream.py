@@ -5,8 +5,6 @@ from typing import Literal
 
 from integrations.openai_client import OpenAIService
 from integrations.gemini_client import GeminiService
-from integrations.local_client import LocalLLMService
-from config import get_settings
 
 
 # System prompt for RAG with "I don't know" handling
@@ -41,8 +39,6 @@ class LLMStreamService:
         """
         self.openai_service = OpenAIService(api_key=openai_api_key)
         self.gemini_service = GeminiService(api_key=google_api_key)
-        self.local_service = LocalLLMService()
-        self.settings = get_settings()
 
     def _build_context(self, search_results: list[dict]) -> str:
         """
@@ -111,7 +107,7 @@ class LLMStreamService:
         self,
         query: str,
         search_results: list[dict],
-        model: Literal["gpt-4o", "gemini-2.0-flash", "local"] = "gpt-4o",
+        model: Literal["gpt-5.2", "gemini-3-pro-preview"] = "gpt-5.2",
         conversation_history: list[dict[str, str]] | None = None,
         temperature: float = 0.7,
     ) -> AsyncGenerator[str, None]:
@@ -132,13 +128,7 @@ class LLMStreamService:
         messages = self._build_messages(query, context, conversation_history)
 
         # Select provider based on model
-        if model == "local" or self.settings.local_llm_enabled:
-            async for chunk in self.local_service.chat_completion_stream(
-                messages=messages,
-                temperature=temperature,
-            ):
-                yield chunk
-        elif model.startswith("gemini"):
+        if model.startswith("gemini"):
             async for chunk in self.gemini_service.chat_completion_stream(
                 messages=messages,
                 model=model,
@@ -157,7 +147,7 @@ class LLMStreamService:
         self,
         query: str,
         search_results: list[dict],
-        model: Literal["gpt-4o", "gemini-2.0-flash", "local"] = "gpt-4o",
+        model: Literal["gpt-5.2", "gemini-3-pro-preview"] = "gpt-5.2",
         conversation_history: list[dict[str, str]] | None = None,
         temperature: float = 0.7,
     ) -> str:
@@ -177,12 +167,7 @@ class LLMStreamService:
         context = self._build_context(search_results)
         messages = self._build_messages(query, context, conversation_history)
 
-        if model == "local" or self.settings.local_llm_enabled:
-            return await self.local_service.chat_completion(
-                messages=messages,
-                temperature=temperature,
-            )
-        elif model.startswith("gemini"):
+        if model.startswith("gemini"):
             return await self.gemini_service.chat_completion(
                 messages=messages,
                 model=model,

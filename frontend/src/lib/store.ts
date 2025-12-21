@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import type { Conversation, Message, SourceMetadata, User } from './api';
 
-export type ModelType = 'gpt-4o' | 'gemini-2.0-flash' | 'local';
+export type ModelType = 'gpt-5.2' | 'gemini-3-pro-preview';
 
 interface ChatState {
   // Current conversation
@@ -41,7 +41,7 @@ export const useChatStore = create<ChatState>()((set) => ({
   streamingContent: '',
   sources: [],
   conversations: [],
-  selectedModel: 'gpt-4o',
+  selectedModel: 'gpt-5.2',
 
   setCurrentConversation: (id) => set({ currentConversationId: id }),
   setMessages: (messages) => set({ messages }),

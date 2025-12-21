@@ -1,6 +1,8 @@
 # Sparkle
 
-문서 기반 AI 챗봇 시스템 - Hybrid Search (Vector + BM25)와 LLM 스트리밍을 지원합니다.
+RAG(Retrieval-Augmented Generation) 기반 문서 검색 시스템입니다.
+업로드된 문서를 벡터화하여 질문과 관련된 문맥을 자동으로 검색하고, 이를 바탕으로 LLM이 정확한 답변을 생성합니다.
+Hybrid Search (Vector + BM25)와 실시간 스트리밍을 지원합니다.
 ![preview](https://github.com/user-attachments/assets/b62f35bb-7fd6-4a7a-948c-b8372ec9a057)
 
 
@@ -11,7 +13,7 @@
 | **Frontend** | Next.js 16 (Turbopack), React 19, TypeScript, Tailwind CSS, Zustand |
 | **Backend** | FastAPI (Python 3.11), Celery |
 | **Database** | PostgreSQL + pgvector, Qdrant (Vector DB), Redis |
-| **LLM** | OpenAI GPT-5.1, Google Gemini 3 Pro |
+| **LLM** | OpenAI GPT-5.2, Google Gemini 3 Pro |
 
 ## 주요 기능
 
@@ -120,7 +122,7 @@ rag-chatbot/
 
 ### 지원 모델
 
-- **OpenAI**: GPT-5.1
+- **OpenAI**: GPT-5.2
 - **Google**: Gemini 3 Pro
 
 

@@ -42,7 +42,7 @@ export interface ConversationDetail {
 export interface ChatRequest {
   conversation_id?: string;
   message: string;
-  model: 'gpt-5.1' | 'gemini-3.0-pro';
+  model: 'gpt-5.2' | 'gemini-3-pro-preview';
 }
 
 export interface DoneEventData {

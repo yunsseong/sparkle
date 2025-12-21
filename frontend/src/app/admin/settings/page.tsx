@@ -18,7 +18,7 @@ export default function AdminSettingsPage() {
     openai: false,
     google: false,
     cohere: false,
-    default_model: 'gpt-5.1',
+    default_model: 'gpt-5.2',
   });
   const [apiKeys, setApiKeys] = useState<ApiKeyInput>({
     openai: '',
@@ -356,8 +356,8 @@ export default function AdminSettingsPage() {
               "transition-all duration-200 outline-none"
             )}
           >
-            <option value="gpt-5.1">GPT-5.1</option>
-            <option value="gemini-3.0-pro">Gemini 3.0 Pro</option>
+            <option value="gpt-5.2">GPT-5.2</option>
+            <option value="gemini-3-pro-preview">Gemini 3 Pro</option>
           </select>
         </div>
       </div>
